@@ -1,0 +1,50 @@
+% Add fact to list if not already present
+add_fact(Fact, Facts, Facts) :-
+    member(Fact, Facts), !.
+add_fact(Fact, Facts, [Fact|Facts]).
+
+% Forward chaining main predicate
+forward_chain(Facts, _, Facts) :- 
+    % No new facts can be derived, stop
+    \+ (rule(Conditions, Conclusions), 
+        check_conditions(Conditions, Facts), 
+        not_all_in(Conclusions, Facts)), !.
+
+forward_chain(Facts, NewFacts, Result) :-
+    rule(Conditions, Conclusions),
+    check_conditions(Conditions, Facts),
+    not_all_in(Conclusions, Facts),
+    add_new_facts(Conclusions, Facts, UpdatedFacts),
+    forward_chain(UpdatedFacts, NewFacts, Result).
+
+% Check if all conditions are true in current facts
+check_conditions([], _).
+check_conditions([Cond|Rest], Facts) :-
+    member(Cond, Facts),
+    check_conditions(Rest, Facts).
+
+% Check if not all conclusions are already known
+not_all_in([], _).
+not_all_in([C|Cs], Facts) :-
+    \+ member(C, Facts);
+    not_all_in(Cs, Facts).
+
+% Add new conclusions to facts one by one
+add_new_facts([], Facts, Facts).
+add_new_facts([F|Fs], Facts, UpdatedFacts) :-
+    add_fact(F, Facts, TempFacts),
+    add_new_facts(Fs, TempFacts, UpdatedFacts).
+
+% Example rules
+% rule(Conditions, Conclusions)
+rule([man(X)], [mortal(X)]).
+rule([woman(X)], [human(X)]).
+rule([human(X)], [mortal(X)]).
+
+% Example initial facts
+initial_facts([man(socrates), woman(mary)]).
+
+% Query to run forward chaining with initial facts
+run_forward_chaining(Result) :-
+    initial_facts(Facts),
+    forward_chain(Facts, _, Result).

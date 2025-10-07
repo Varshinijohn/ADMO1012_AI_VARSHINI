@@ -1,0 +1,25 @@
+% Facts
+man(socrates).
+human(plato).
+woman(xanthippe).
+
+% Rules
+mortal(X) :- man(X).
+mortal(X) :- human(X).
+
+% Backward chaining to prove Goal
+prove(Goal) :-
+    Goal.                         % If Goal is a fact, succeed
+prove(Goal) :-
+    clause(Goal,Body),            % Find a rule for Goal
+    prove_all(Body).              % Prove all conditions in Body
+
+% Prove all goals in a list or single goal
+prove_all((A,B)) :-
+    prove(A),
+    prove_all(B).
+prove_all(A) :-
+    prove(A).
+
+% Sample query to prove if socrates is mortal:
+% ?- prove(mortal(socrates)).
